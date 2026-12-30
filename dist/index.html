@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="./init-theme.js"></script>
+  <title>NanoMD — 輕量 Markdown 閱讀與編輯器</title>
+  <link id="hljs-theme-light" rel="stylesheet" href="./vendor/hljs-light.css">
+  <link id="hljs-theme-dark" rel="stylesheet" href="./vendor/hljs-dark.css" disabled>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./vendor/markdown-it.min.js" defer></script>
+  <script src="./vendor/purify.min.js" defer></script>
+  <script src="./vendor/highlight.min.js" defer></script>
+  <script src="./i18n.js" defer></script>
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <div id="app-root" class="app-root mode-read hide-toolbar">
+    <!-- 主工作區：左側大綱（可收合）+ 置中懸浮毛玻璃膠囊工具列 + 編輯區 + 閱讀預覽區 -->
+    <main class="editor-stage">
+      <aside id="outline-pane" class="outline-pane is-hidden" aria-label="文件大綱目錄">
+        <div id="outline-header" class="outline-header">大綱目錄</div>
+        <nav id="outline-list" class="outline-list"></nav>
+      </aside>
+      <div id="splitter-outline" class="pane-splitter is-hidden" role="separator" aria-orientation="vertical" aria-label="調整大綱寬度"></div>
+
+      <div class="workspace-col">
+        <!-- 置中懸浮毛玻璃膠囊工具列（預設隱藏；閱讀模式自動隱藏） -->
+        <div class="format-toolbar-dock">
+          <div id="format-toolbar" class="format-toolbar" role="toolbar" aria-label="Markdown 格式工具列">
+            <!-- Group 0: 復原 / 重做 -->
+            <button type="button" id="btn-undo" class="fmt-btn" data-action="undo" data-tip="復原" data-kbd="Ctrl+Z" aria-label="復原 (Ctrl+Z)" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+              </svg>
+            </button>
+            <button type="button" id="btn-redo" class="fmt-btn" data-action="redo" data-tip="重做" data-kbd="Ctrl+Y" aria-label="重做 (Ctrl+Y)" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>
+              </svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <!-- Group 1: 標題 -->
+            <button type="button" class="fmt-btn" data-fmt="h1" data-tip="一級標題" data-kbd="Ctrl+1" aria-label="一級標題 (Ctrl+1)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="m17 12 3-2v8"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="h2" data-tip="二級標題" data-kbd="Ctrl+2" aria-label="二級標題 (Ctrl+2)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="h3" data-tip="三級標題" data-kbd="Ctrl+3" aria-label="三級標題 (Ctrl+3)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2"/><path d="M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2"/>
+              </svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <!-- Group 2: 行內樣式 -->
+            <button type="button" class="fmt-btn" data-fmt="bold" data-tip="粗體" data-kbd="Ctrl+B" aria-label="粗體 (Ctrl+B)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="italic" data-tip="斜體" data-kbd="Ctrl+I" aria-label="斜體 (Ctrl+I)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="strike" data-tip="刪除線" data-kbd="Ctrl+Shift+X" aria-label="刪除線 (Ctrl+Shift+X)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/>
+              </svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <!-- Group 3: 清單與引用 -->
+            <button type="button" class="fmt-btn" data-fmt="ul" data-tip="無序清單" aria-label="無序清單">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="ol" data-tip="編號清單" aria-label="編號清單">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="task" data-tip="待辦清單" aria-label="待辦清單">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="quote" data-tip="引用區塊" aria-label="引用區塊">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>
+              </svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <!-- Group 4: 程式碼與插入元素 -->
+            <button type="button" class="fmt-btn" data-fmt="code" data-tip="行內程式碼" data-kbd="Ctrl+E" aria-label="行內程式碼 (Ctrl+E)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="codeblock" data-tip="程式碼區塊" data-kbd="Ctrl+Shift+K" aria-label="程式碼區塊 (Ctrl+Shift+K)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 9-3 3 3 3"/><path d="m14 15 3-3-3-3"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="table" data-tip="插入表格" aria-label="插入表格">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M12 3v18"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="link" data-tip="插入超連結" data-kbd="Ctrl+K" aria-label="插入超連結 (Ctrl+K)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </button>
+            <button type="button" class="fmt-btn" data-fmt="hr" data-tip="分隔線" aria-label="分隔線">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 外部檔案變更提醒橫幅（未開啟自動重載或尚有未存檔編輯時顯示） -->
+        <div id="reload-banner" class="reload-banner is-hidden" role="alert">
+          <span class="reload-dot" aria-hidden="true"></span>
+          <span id="reload-banner-text" class="reload-banner-text">此檔案已於外部被修改</span>
+          <button type="button" id="btn-reload-now" class="reload-btn-primary">重新載入</button>
+          <button type="button" id="btn-reload-dismiss" class="reload-btn-ghost">保留目前內容</button>
+        </div>
+
+        <!-- 浮動毛玻璃搜尋 / 取代列（Ctrl+F / Ctrl+H） -->
+        <div id="find-bar" class="find-bar is-hidden" role="search" aria-label="尋找與取代">
+          <div class="find-row">
+            <input type="text" id="find-input" class="find-input" placeholder="尋找文字..." autocomplete="off" spellcheck="false">
+            <span id="find-count" class="find-count tabular">0/0</span>
+            <button type="button" id="btn-find-case" class="find-icon-btn" title="區分大小寫">Aa</button>
+            <button type="button" id="btn-find-prev" class="find-icon-btn" title="上一個 (Shift+Enter)">↑</button>
+            <button type="button" id="btn-find-next" class="find-icon-btn" title="下一個 (Enter)">↓</button>
+            <button type="button" id="btn-find-toggle-replace" class="find-icon-btn" title="展開或收合取代列">⇄</button>
+            <button type="button" id="btn-find-close" class="find-icon-btn" title="關閉 (Esc)">✕</button>
+          </div>
+          <div id="replace-row" class="find-row is-hidden">
+            <input type="text" id="replace-input" class="find-input" placeholder="取代為..." autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-replace-one" class="find-action-btn" title="取代目前項目">取代</button>
+            <button type="button" id="btn-replace-all" class="find-action-btn" title="全部取代（可 Ctrl+Z 復原）">全部</button>
+          </div>
+        </div>
+
+        <div class="panes-wrap">
+          <section id="source-pane" class="source-pane" aria-label="Markdown 原始碼編輯區">
+            <div class="source-editor-wrap">
+              <div id="line-numbers" class="line-numbers tabular is-hidden" aria-hidden="true">1</div>
+              <textarea
+                id="editor-textarea"
+                class="editor-textarea"
+                spellcheck="false"
+                placeholder="開始輸入 Markdown 內容（行首打 / 叫出指令、打 # 提示標題、打 ** 自動配對），或將 .md 檔案拖放至此視窗..."
+              ></textarea>
+            </div>
+            <div id="caret-popup" class="caret-popup is-hidden" role="listbox" aria-label="Markdown 自動完成建議"></div>
+          </section>
+
+          <div id="splitter-split" class="pane-splitter splitter-split" role="separator" aria-orientation="vertical" aria-label="調整分割窗格寬度"></div>
+
+          <section id="preview-pane" class="preview-pane" aria-label="Markdown 閱讀預覽區">
+            <article id="preview-article" class="markdown-body"></article>
+          </section>
+        </div>
+      </div>
+
+      <div id="drop-overlay" class="drop-overlay is-hidden" aria-hidden="true">
+        <div class="drop-card">放開滑鼠即可在 NanoMD 開啟此 Markdown 檔案</div>
+      </div>
+    </main>
+
+    <!-- 底部正中央懸浮毛玻璃提示氣泡（永不被長檔名擠掉） -->
+    <div id="toast-pill" class="toast-pill is-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Notepad3 風格極簡底部狀態列（方案 B：1 顆極小大綱圖示 + 核心狀態） -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <button type="button" id="btn-outline" class="status-icon-btn" title="顯示 / 隱藏大綱目錄 (Ctrl+Shift+O)" aria-label="顯示或隱藏大綱目錄">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>
+          </svg>
+        </button>
+        <span id="dirty-dot" class="dirty-dot is-hidden" title="尚有未儲存變更" aria-hidden="true"></span>
+        <span id="file-name" class="status-file" title="">未命名.md</span>
+        <span class="status-sep">｜</span>
+        <button type="button" id="file-path-btn" class="status-path-btn" title="點擊複製完整路徑（Shift + 點擊複製資料夾）">
+          <span id="file-path-text" class="status-path-text">尚未儲存（草稿）</span>
+          <svg class="status-copy-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="status-right tabular">
+        <span id="pair-badge" class="status-pair-badge is-hidden" title="右方閉合符號已真實寫入檔案，按 Tab 可跳出"></span>
+        <span id="stat-cursor" class="status-metric">行 1, 欄 1</span>
+        <span class="status-sep">·</span>
+        <span id="stat-chars" class="status-metric">0 字</span>
+        <span class="status-sep">·</span>
+        <span id="stat-lines" class="status-metric">1 行</span>
+        <span class="status-sep">｜</span>
+        <button type="button" id="btn-autopair" class="status-toggle" title="開關符號自動成對配對（**、~~、`、(、[）">配對</button>
+        <span class="status-sep">｜</span>
+        <button type="button" id="btn-mode" class="status-toggle" title="點擊循環切換：閱讀預覽 / 左右分割 / 純文字編輯 (Ctrl+Shift+M)">閱讀預覽</button>
+        <span class="status-sep">｜</span>
+        <button type="button" id="btn-eol" class="status-toggle" title="點擊切換換行格式（CRLF / LF / CR）">CRLF</button>
+        <span class="status-sep">｜</span>
+        <button type="button" id="btn-encoding" class="status-toggle" title="點擊切換存檔編碼（UTF-8 / UTF-8 BOM / Big5 / UTF-16 LE / UTF-16 BE）">UTF-8</button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1270 @@
+/* ==========================================================================
+   NanoMD 離線開源核心樣式表
+   Shadcn Zinc + Typora 閱讀美學 + 置中懸浮毛玻璃膠囊 + Notepad3 狀態列
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --bg-app: light-dark(#fcfcfc, #0b0b0e);
+  --bg-bar: light-dark(#f4f4f5, #141417);
+  --bg-subtle: light-dark(#e4e4e7, #27272a);
+  --bg-code: light-dark(#f4f4f5, #18181b);
+  --bg-pill: light-dark(rgba(255, 255, 255, 0.84), rgba(24, 24, 27, 0.84));
+  --border-pill: light-dark(rgba(24, 24, 27, 0.1), rgba(255, 255, 255, 0.12));
+  --shadow-pill: light-dark(
+    0 8px 24px -6px rgba(9, 9, 11, 0.1),
+    0 10px 28px -6px rgba(0, 0, 0, 0.55)
+  );
+  --bg-tip: light-dark(#18181b, #fafafa);
+  --fg-tip: light-dark(#fafafa, #18181b);
+
+  --fg-primary: light-dark(#18181b, #f4f4f5);
+  --fg-secondary: light-dark(#27272a, #d4d4d8);
+  --fg-muted: light-dark(#52525b, #a1a1aa);
+  --border: light-dark(#e4e4e7, #27272a);
+  --accent: light-dark(#18181b, #fafafa);
+  --dirty-color: light-dark(#d97706, #f59e0b);
+  --link-color: light-dark(#2563eb, #60a5fa);
+
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-pill: 12px;
+  --editor-scale: 1;
+  --font-sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", "Microsoft JhengHei", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--bg-app);
+  color: var(--fg-primary);
+}
+
+.tabular {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.app-root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   主工作區（大綱 + 右側畫布容器）
+   ========================================================================== */
+
+.editor-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  background-color: var(--bg-app);
+}
+
+.workspace-col {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   方案 A：置中懸浮毛玻璃膠囊工具列（Shadcn + Typora 閱讀美學）
+   ========================================================================== */
+
+.app-root.hide-toolbar .format-toolbar-dock,
+.app-root.mode-read .format-toolbar-dock {
+  display: none;
+}
+
+.format-toolbar-dock {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+@keyframes pill-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.format-toolbar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-pill);
+  box-shadow: var(--shadow-pill);
+  animation: pill-enter 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fmt-btn {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.fmt-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.fmt-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.fmt-btn:active {
+  transform: scale(0.92);
+}
+
+.fmt-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+  pointer-events: none;
+}
+
+.fmt-btn:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: -1px;
+}
+
+/* 零延遲純 CSS 快捷鍵 Tooltip 氣泡 */
+.fmt-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-3px);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: var(--bg-tip);
+  color: var(--fg-tip);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.28);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 50;
+}
+
+.fmt-btn[data-kbd]::after {
+  content: attr(data-tip) "  " attr(data-kbd);
+}
+
+.fmt-btn:hover::after,
+.fmt-btn:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.fmt-sep {
+  width: 1px;
+  height: 15px;
+  background-color: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* 展開懸浮膠囊時自動預留頂部呼吸空間，避免遮住首行文字 */
+.app-root:not(.hide-toolbar):not(.mode-read) .editor-textarea,
+.app-root:not(.hide-toolbar):not(.mode-read) .line-numbers,
+.app-root:not(.hide-toolbar):not(.mode-read) .markdown-body {
+  padding-top: 64px;
+}
+
+/* ==========================================================================
+   左側大綱目錄
+   ========================================================================== */
+
+.outline-pane {
+  width: 230px;
+  flex-shrink: 0;
+  background-color: var(--bg-bar);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.outline-header {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.outline-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.5rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.outline-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.outline-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.outline-lvl-2 {
+  padding-left: 16px;
+}
+
+.outline-lvl-3 {
+  padding-left: 26px;
+  color: var(--fg-muted);
+}
+
+.outline-lvl-4 {
+  padding-left: 36px;
+  color: var(--fg-muted);
+}
+
+.outline-empty {
+  padding: 0.75rem;
+  font-size: 0.76rem;
+  color: var(--fg-muted);
+}
+
+/* 極簡細緻深淺色捲軸（消除厚重灰白舊捲軸） */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-subtle) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--bg-subtle);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fg-muted);
+}
+
+/* 可拖拉窗格分隔條（大綱與左右分割共用） */
+.pane-splitter {
+  width: 5px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background-color: transparent;
+  position: relative;
+  z-index: 10;
+  transition: background-color 0.14s ease;
+}
+
+.pane-splitter::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+  background-color: var(--border);
+  transition: background-color 0.14s ease, width 0.14s ease, left 0.14s ease;
+}
+
+.pane-splitter:hover::after,
+.pane-splitter.is-dragging::after {
+  left: 1px;
+  width: 3px;
+  background-color: var(--link-color);
+}
+
+.app-root:not(.mode-split) .splitter-split {
+  display: none;
+}
+
+body.is-resizing,
+body.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ==========================================================================
+   三模式窗格配置
+   ========================================================================== */
+
+.panes-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.source-pane {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 180px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.preview-pane {
+  position: relative;
+  flex: 1 1 50%;
+  min-width: 180px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   游標浮動毛玻璃自動完成（# 標題微提示 / 符號配對跳出 / Notion 風 / 選單）
+   ========================================================================== */
+
+.caret-popup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 35;
+  min-width: 210px;
+  max-width: 270px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-pill);
+  box-shadow: var(--shadow-pill);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+  animation: pill-enter 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.caret-popup.is-compact {
+  min-width: 0;
+  max-width: 290px;
+  padding: 3px 5px;
+  border-radius: 8px;
+}
+
+.caret-item {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.caret-item:hover,
+.caret-item.is-selected {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.caret-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.caret-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.caret-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.caret-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--bg-bar);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.caret-hint-row {
+  height: 24px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  white-space: nowrap;
+}
+
+.app-root.mode-read .source-pane {
+  display: none;
+}
+
+.app-root.mode-source .preview-pane {
+  display: none;
+}
+
+.app-root.mode-source .source-pane {
+  flex: 1 1 100% !important;
+}
+
+.app-root.mode-split .source-pane {
+  border-right: none;
+}
+
+/* 純文字編輯區與等寬行號欄 */
+.source-editor-wrap {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.line-numbers {
+  min-width: 46px;
+  padding: 24px 10px 64px 12px;
+  background-color: var(--bg-bar);
+  border-right: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: calc(14.5px * var(--editor-scale));
+  line-height: 1.75;
+  text-align: right;
+  white-space: pre;
+  overflow: hidden;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.editor-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background-color: var(--bg-app);
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+  font-size: calc(14.5px * var(--editor-scale));
+  line-height: 1.75;
+  padding: 24px 28px 64px;
+  tab-size: 4;
+}
+
+/* 開啟行號時停用自動軟折行，確保每行數字與內文 1:1 精準對齊 */
+.app-root.show-line-numbers .editor-textarea {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.app-root.mode-source:not(.show-line-numbers) .editor-textarea {
+  max-width: 820px;
+  display: block;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Typora 級精裝閱讀排版 (.markdown-body)
+   ========================================================================== */
+
+.markdown-body {
+  padding: 28px 36px 76px;
+  font-size: calc(16px * var(--editor-scale));
+  line-height: 1.8;
+  color: var(--fg-primary);
+  word-break: break-word;
+}
+
+.app-root.mode-read .markdown-body {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 1.45em 0 0.6em;
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+  scroll-margin-top: 72px;
+}
+
+.markdown-body h1:first-child,
+.markdown-body h2:first-child {
+  margin-top: 0;
+}
+
+.markdown-body h1 {
+  font-size: calc(1.85rem * var(--editor-scale));
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h2 {
+  font-size: calc(1.4rem * var(--editor-scale));
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h3 {
+  font-size: calc(1.15rem * var(--editor-scale));
+}
+
+.markdown-body p,
+.markdown-body li {
+  text-wrap: pretty;
+}
+
+.markdown-body p {
+  margin: 0.75em 0;
+  color: var(--fg-secondary);
+}
+
+.markdown-body a {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.65em 0;
+  padding-left: 1.6em;
+  color: var(--fg-secondary);
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body blockquote {
+  margin: 1em 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  background-color: var(--bg-bar);
+  color: var(--fg-muted);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.markdown-body blockquote > p {
+  margin: 0.25em 0;
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-code);
+  border: 1px solid var(--border);
+}
+
+.code-block-wrap {
+  position: relative;
+  margin: 1em 0;
+}
+
+.markdown-body pre {
+  position: relative;
+  margin: 0;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-code);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background-color: var(--bg-pill);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+.code-block-wrap:hover .code-copy-btn,
+.code-copy-btn:focus-visible,
+.code-copy-btn.is-copied {
+  opacity: 1;
+}
+
+.code-copy-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.code-copy-btn.is-copied {
+  color: var(--link-color);
+  border-color: var(--link-color);
+}
+
+.markdown-body pre code {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.84rem;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.9rem;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background-color: var(--bg-bar);
+  font-weight: 700;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.5em 0;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+
+/* 拖放開檔覆蓋層 */
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(9, 9, 11, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.drop-card {
+  padding: 1.25rem 2rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-bar);
+  color: var(--fg-primary);
+  border: 2px dashed var(--fg-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Notepad3 風格極簡底部狀態列
+   ========================================================================== */
+
+.statusbar {
+  height: 28px;
+  padding: 0 0.75rem;
+  background-color: var(--bg-bar);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dirty-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--dirty-color);
+  flex-shrink: 0;
+}
+
+.status-icon-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.status-icon-btn:hover,
+.status-icon-btn.is-active {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.status-file {
+  font-weight: 700;
+  color: var(--fg-primary);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+/* 底部正中央懸浮毛玻璃提示氣泡（永不被長檔名擠壓） */
+.toast-pill {
+  position: fixed;
+  bottom: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  pointer-events: none;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-pill);
+  box-shadow: var(--shadow-pill);
+  color: var(--fg-primary);
+  font-size: 12px;
+  font-weight: 600;
+  max-width: calc(100vw - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.large-preview-banner {
+  margin-top: 1.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-bar);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.status-path-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 360px;
+  height: 22px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.status-path-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.status-path-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-copy-icon {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.status-path-btn:hover .status-copy-icon {
+  opacity: 0.85;
+}
+
+.status-toast {
+  color: var(--fg-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: pill-enter 0.14s ease;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-metric {
+  padding: 0 2px;
+}
+
+.status-sep {
+  opacity: 0.4;
+}
+
+.status-toggle {
+  height: 22px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.status-toggle:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+.status-toggle.is-active {
+  color: var(--fg-primary);
+  background-color: var(--bg-subtle);
+}
+
+.status-toggle.is-changed {
+  color: var(--dirty-color);
+}
+
+.status-pair-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  margin-right: 4px;
+  border-radius: 9999px;
+  background-color: light-dark(rgba(217, 119, 6, 0.13), rgba(245, 158, 11, 0.18));
+  color: var(--dirty-color);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 外部檔案變更毛玻璃提醒橫幅 */
+.reload-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 37;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 9999px;
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-pill);
+  box-shadow: var(--shadow-pill);
+  font-size: 12px;
+  color: var(--fg-primary);
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+}
+
+.app-root:not(.hide-toolbar):not(.mode-read) .reload-banner {
+  top: 58px;
+}
+
+.reload-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--dirty-color);
+  flex-shrink: 0;
+}
+
+.reload-banner-text {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reload-btn-primary,
+.reload-btn-ghost {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reload-btn-primary {
+  border: none;
+  background-color: var(--accent);
+  color: var(--bg-app);
+}
+
+.reload-btn-ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.reload-btn-ghost:hover {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+/* ==========================================================================
+   浮動毛玻璃搜尋 / 取代列 (Ctrl+F / Ctrl+H)
+   ========================================================================== */
+
+.find-bar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 36;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background-color: var(--bg-pill);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-pill);
+  box-shadow: var(--shadow-pill);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+}
+
+/* 同時展開懸浮工具列時，置中搜尋彈窗自動下移至膠囊正下方 */
+.app-root:not(.hide-toolbar):not(.mode-read) .find-bar {
+  top: 58px;
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-input {
+  width: 190px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-app);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  outline: none;
+}
+
+.find-input:focus {
+  border-color: var(--link-color);
+}
+
+.find-count {
+  min-width: 38px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.find-icon-btn,
+.find-action-btn {
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.find-icon-btn {
+  width: 26px;
+  padding: 0;
+}
+
+.find-action-btn {
+  padding: 0 8px;
+  border: 1px solid var(--border);
+}
+
+.find-icon-btn:hover,
+.find-action-btn:hover,
+.find-icon-btn.is-active {
+  background-color: var(--bg-subtle);
+  color: var(--fg-primary);
+}
+
+/* ==========================================================================
+   乾淨列印 / 匯出 PDF 樣式 (@media print)
+   ========================================================================== */
+
+@media print {
+  :root {
+    color-scheme: light !important;
+    --bg-app: #ffffff !important;
+    --bg-bar: #f4f4f5 !important;
+    --bg-subtle: #e4e4e7 !important;
+    --bg-code: #f4f4f5 !important;
+    --fg-primary: #111827 !important;
+    --fg-secondary: #1f2937 !important;
+    --fg-muted: #4b5563 !important;
+    --border: #d4d4d8 !important;
+    --accent: #111827 !important;
+    --link-color: #1d4ed8 !important;
+  }
+
+  html,
+  body,
+  .app-root,
+  .editor-stage,
+  .workspace-col,
+  .panes-wrap,
+  .preview-pane {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .format-toolbar-dock,
+  .reload-banner,
+  .find-bar,
+  .outline-pane,
+  .pane-splitter,
+  .source-pane,
+  .statusbar,
+  .toast-pill,
+  .drop-overlay,
+  .caret-popup,
+  .code-copy-btn {
+    display: none !important;
+  }
+
+  .preview-pane {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+  }
+
+  .markdown-body {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 11.5pt !important;
+    line-height: 1.65 !important;
+    color: #111827 !important;
+  }
+
+  .markdown-body pre,
+  .markdown-body code,
+  .markdown-body pre code,
+  .markdown-body pre code span {
+    background: #f4f4f5 !important;
+    color: #111827 !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  .markdown-body pre,
+  .markdown-body blockquote,
+  .markdown-body table {
+    break-inside: avoid;
+  }
+}
+
+/* 主題文字切換（零 JS 依賴） */
+.theme-label-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-label-dark {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-label-light {
+    display: inline;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-label-dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-label-light {
+  display: inline;
+}
+
+@media (max-width: 960px) {
+  #stat-cursor,
+  #stat-chars,
+  #stat-lines {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  .status-path-btn,
+  .status-toast,
+  .outline-pane,
+  #splitter-outline {
+    display: none;
+  }
+}

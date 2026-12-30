@@ -1,0 +1,9 @@
+node_modules/
+release/
+src-tauri/target/
+NanoMD.json
+*.bak
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

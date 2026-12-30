@@ -1,0 +1,22 @@
+{
+  "name": "nanomd",
+  "version": "1.0.0",
+  "description": "Ultra-lightweight portable offline Markdown reader & editor (Rust Tauri 2 + markdown-it + DOMPurify + highlight.js)",
+  "license": "MIT",
+  "scripts": {
+    "sync:vendor": "node scripts/sync_vendor.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YuShyam/NanoMD.git"
+  },
+  "homepage": "https://github.com/YuShyam/NanoMD#readme",
+  "bugs": {
+    "url": "https://github.com/YuShyam/NanoMD/issues"
+  },
+  "dependencies": {
+    "markdown-it": "^15.3.0",
+    "dompurify": "^3.5.2",
+    "@highlightjs/cdn-assets": "^11.13.0"
+  }
+}
